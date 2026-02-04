@@ -47,6 +47,38 @@
             <p>報告已按照 8D 標準優化。</p>
             <a href="#" class="btn" id="download-link">下載優化後的報告</a>
         </div>
+
+        <!-- 執行摘要卡片 (Coding Agent Feature) -->
+        <div id="summary-card" class="summary-card" style="display: none;">
+            <h3 style="color: #4ade80; margin-bottom: 1rem;">📊 執行摘要</h3>
+            <div class="summary-content">
+                <div class="summary-row">
+                    <span class="summary-label">改動摘要：</span>
+                    <span id="summary-change" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">改善前分數：</span>
+                    <span id="summary-score" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">改善前等級：</span>
+                    <span id="summary-grade" class="summary-value"></span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">主要改進：</span>
+                    <div id="summary-dimensions" class="summary-tags"></div>
+                </div>
+                <div class="summary-row" style="margin-top: 1rem;">
+                    <span class="summary-label">建議後續：</span>
+                    <span id="summary-follow-up" class="summary-value" style="color: #fbbf24;"></span>
+                </div>
+            </div>
+            <details style="margin-top: 1rem;">
+                <summary style="cursor: pointer; color: var(--text-secondary);">🤖 LLM 驗證提示詞</summary>
+                <pre id="llm-prompt"
+                    style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 0.5rem; margin-top: 0.5rem; white-space: pre-wrap; font-size: 0.85rem; color: #94a3b8;"></pre>
+            </details>
+        </div>
     </div>
 
     <script>
@@ -243,6 +275,11 @@
                     statusPanel.classList.remove('active');
                     resultArea.style.display = 'block';
                     downloadLink.href = `/api/download/${result.output_file}`;
+
+                    // 渲染執行摘要卡片 (Coding Agent Feature)
+                    if (result.manifest && result.manifest.execution_summary) {
+                        renderSummaryCard(result.manifest);
+                    }
                 } else {
                     updateUIError(result.error_type || '執行出錯', result.message || '伺服器處理失敗');
                 }
@@ -255,6 +292,33 @@
             statusPanel.classList.add('active');
             if (statusLoader) statusLoader.style.animation = 'none';
             statusText.innerHTML = `<span style="color: #ff5252; font-weight: bold;">${type}</span><br><small style="color: #fca5a5;">${msg}</small>`;
+        }
+
+        // 渲染執行摘要卡片 (Coding Agent Feature)
+        function renderSummaryCard(manifest) {
+            const card = document.getElementById('summary-card');
+            const summary = manifest.execution_summary;
+
+            document.getElementById('summary-change').textContent = summary['改動摘要'] || '-';
+            document.getElementById('summary-score').textContent = summary['改善前分數'] || '-';
+            document.getElementById('summary-grade').textContent = summary['改善前等級'] || '-';
+            document.getElementById('summary-follow-up').textContent = summary['建議後續'] || '-';
+
+            // 主要改進維度標籤
+            const tagsContainer = document.getElementById('summary-dimensions');
+            tagsContainer.innerHTML = '';
+            const dimensions = summary['主要改進'] || manifest.dimensions_improved || [];
+            dimensions.forEach(dim => {
+                const tag = document.createElement('span');
+                tag.className = 'dimension-tag';
+                tag.textContent = dim;
+                tagsContainer.appendChild(tag);
+            });
+
+            // LLM 驗證提示詞
+            document.getElementById('llm-prompt').textContent = manifest.llm_verification_prompt || '';
+
+            card.style.display = 'block';
         }
 
         // 啟動

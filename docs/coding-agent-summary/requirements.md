@@ -6,7 +6,7 @@
 | 版本 | 1.0 |
 | 日期 | 2026-02-05 |
 | 分支 | feat/coding-agent-summary |
-| 狀態 | 草案 |
+| 狀態 | ✅ 已完成 |
 
 ---
 
@@ -108,4 +108,5 @@
 
 ## 6. 相依文件
 - [評估報告](coding_agent_evaluation.md)
-- [實作計畫](implementation_plan.md) (待建立)
+- [實作計畫](implementation_plan.md)
+- [實作紀錄](walkthrough.md)

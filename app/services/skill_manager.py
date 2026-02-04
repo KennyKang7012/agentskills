@@ -62,7 +62,7 @@ class Skill:
         return sys.executable
 
     def run(self, *args):
-        """執行該技能的主程式"""
+        """執行該技能的主程式，並讀取執行回報清單 (Manifest)"""
         script_full_path = os.path.join(self.path, self.entrypoint)
         try:
             logger.info(f"Executing skill '{self.id}' with: {script_full_path}")
@@ -75,12 +75,26 @@ class Skill:
                 encoding='utf-8',
                 check=True
             )
-            return True, result.stdout
+            
+            # 讀取 manifest (如果存在)
+            manifest_data = None
+            output_file = args[2] if len(args) > 2 else None
+            if output_file:
+                manifest_path = f"{output_file}.manifest.json"
+                if os.path.exists(manifest_path):
+                    try:
+                        with open(manifest_path, 'r', encoding='utf-8') as f:
+                            manifest_data = json.load(f)
+                        logger.info(f"Manifest loaded: {manifest_path}")
+                    except Exception as e:
+                        logger.warning(f"Failed to load manifest: {e}")
+            
+            return True, result.stdout, manifest_data
         except subprocess.CalledProcessError as e:
             error_msg = f"技能執行失敗 ({self.id})。\n[錯誤詳情]: {e.stderr}"
             logger.error(f"Stdout: {e.stdout}")
             logger.error(f"Stderr: {e.stderr}")
-            return False, error_msg
+            return False, error_msg, None
 
 class SkillRegistry:
     def __init__(self, skills_root: str):
@@ -126,10 +140,15 @@ skill_registry = SkillRegistry(skills_root)
 # 為了保持向後相容，我們保留一個簡單的介面來調用之前的特定技能
 class LegacySkillManager:
     def run_improvement(self, input_file: str, eval_json: str, output_file: str):
-        # 預設調用 fa-report-improvement
+        """
+        執行 FA 報告改善技能。
+        
+        Returns:
+            tuple: (success: bool, message: str, manifest: dict or None)
+        """
         skill = skill_registry.get_skill("fa-report-improvement")
         if not skill:
-            return False, "找不到核心技能 'fa-report-improvement'"
+            return False, "找不到核心技能 'fa-report-improvement'", None
         return skill.run(input_file, eval_json, output_file)
 
 skill_manager = LegacySkillManager()

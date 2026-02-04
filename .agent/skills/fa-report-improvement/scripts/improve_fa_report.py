@@ -358,6 +358,166 @@ def add_prevention_measures_slide(prs, eval_data):
     
     return slide
 
+def add_phenomenon_description_slide(prs, eval_data):
+    """添加動態問題描述投影片 (問題描述與定義維度)"""
+    slide_layout = prs.slide_layouts[1]
+    slide = prs.slides.add_slide(slide_layout)
+    
+    title = get_or_create_title(slide)
+    if title.has_text_frame:
+        title.text = "問題描述與定義 (LLM 優化建議)"
+    
+    content = get_or_create_body(slide)
+    tf = content.text_frame
+    tf.clear()
+    
+    p = tf.add_paragraph()
+    p.text = "問題現象完整描述框架："
+    p.level = 0
+    p.font.bold = True
+    p.font.size = Pt(18)
+    p.font.color.rgb = RGBColor(0, 112, 192)
+    
+    framework_items = [
+        "What (什麼) - 具體發生什麼問題現象",
+        "Where (哪裡) - 問題發生的位置、區域或製程段",
+        "When (何時) - 問題首次發現時間、持續時間",
+        "How Much (數量) - 影響範圍、不良率、批量資訊",
+        "Who (相關人員) - 發現者、負責工程師、客戶資訊"
+    ]
+    
+    for item in framework_items:
+        p = tf.add_paragraph()
+        p.text = f"• {item}"
+        p.level = 0
+        p.font.size = Pt(14)
+        p.space_after = Pt(8)
+    
+    suggestions = eval_data.get('extracted_suggestions', {}).get('問題描述與定義', [])
+    if suggestions:
+        p = tf.add_paragraph()
+        p.text = "\n[具體優化建議]"
+        p.font.bold = True
+        p.font.color.rgb = RGBColor(255, 0, 0)
+        
+        for sug in suggestions[:5]:
+            p = tf.add_paragraph()
+            p.text = f"• {sug}"
+            p.level = 1
+            p.font.size = Pt(12)
+    
+    return slide
+
+def add_analysis_method_slide(prs, eval_data):
+    """添加動態分析方法投影片 (分析方法與流程維度)"""
+    slide_layout = prs.slide_layouts[1]
+    slide = prs.slides.add_slide(slide_layout)
+    
+    title = get_or_create_title(slide)
+    if title.has_text_frame:
+        title.text = "分析方法與流程 (LLM 優化建議)"
+    
+    content = get_or_create_body(slide)
+    tf = content.text_frame
+    tf.clear()
+    
+    p = tf.add_paragraph()
+    p.text = "建議使用之標準分析方法："
+    p.level = 0
+    p.font.bold = True
+    p.font.size = Pt(18)
+    p.font.color.rgb = RGBColor(0, 112, 192)
+    
+    method_items = [
+        ("5 WHY 分析", "追溯問題根本原因，確保不停留在表面現象"),
+        ("魚骨圖 (Fishbone)", "系統性分類人、機、料、法、環因素"),
+        ("FTA 故障樹分析", "建立邏輯關係圖，識別潛在失效路徑"),
+        ("FMEA 失效模式分析", "評估風險優先級 (RPN) 並制定預防措施")
+    ]
+    
+    for method, desc in method_items:
+        p = tf.add_paragraph()
+        p.text = f"• {method}"
+        p.level = 0
+        p.font.size = Pt(14)
+        p.font.bold = True
+        
+        p = tf.add_paragraph()
+        p.text = f"  {desc}"
+        p.level = 1
+        p.font.size = Pt(12)
+        p.space_after = Pt(6)
+    
+    suggestions = eval_data.get('extracted_suggestions', {}).get('分析方法與流程', [])
+    if suggestions:
+        p = tf.add_paragraph()
+        p.text = "\n[具體優化建議]"
+        p.font.bold = True
+        p.font.color.rgb = RGBColor(255, 0, 0)
+        
+        for sug in suggestions[:3]:
+            p = tf.add_paragraph()
+            p.text = f"• {sug}"
+            p.level = 1
+            p.font.size = Pt(12)
+    
+    return slide
+
+def add_verification_slide(prs, eval_data):
+    """添加動態數據與證據支持投影片 (數據與證據支持維度)"""
+    slide_layout = prs.slide_layouts[1]
+    slide = prs.slides.add_slide(slide_layout)
+    
+    title = get_or_create_title(slide)
+    if title.has_text_frame:
+        title.text = "數據與證據支持 (LLM 優化建議)"
+    
+    content = get_or_create_body(slide)
+    tf = content.text_frame
+    tf.clear()
+    
+    p = tf.add_paragraph()
+    p.text = "驗證與成效確認項目："
+    p.level = 0
+    p.font.bold = True
+    p.font.size = Pt(18)
+    p.font.color.rgb = RGBColor(0, 112, 192)
+    
+    verification_items = [
+        ("改善措施驗證", "實施對策後的效果量測數據"),
+        ("客戶反饋確認", "客訴關閉狀態、客戶滿意度"),
+        ("再發防止驗證", "類似案例追蹤、水平展開確認"),
+        ("文件歸檔", "報告版次、知識庫更新狀態")
+    ]
+    
+    for item, desc in verification_items:
+        p = tf.add_paragraph()
+        p.text = f"☐ {item}"
+        p.level = 0
+        p.font.size = Pt(14)
+        p.font.bold = True
+        
+        p = tf.add_paragraph()
+        p.text = f"  {desc}"
+        p.level = 1
+        p.font.size = Pt(12)
+        p.space_after = Pt(6)
+    
+    suggestions = eval_data.get('extracted_suggestions', {}).get('數據與證據支持', [])
+    if suggestions:
+        p = tf.add_paragraph()
+        p.text = "\n[具體優化建議]"
+        p.font.bold = True
+        p.font.color.rgb = RGBColor(255, 0, 0)
+        
+        for sug in suggestions[:3]:
+            p = tf.add_paragraph()
+            p.text = f"• {sug}"
+            p.level = 1
+            p.font.size = Pt(12)
+    
+    return slide
+
 def fix_summary_slide(prs, eval_data):
     """修正 Summary 投影片佈局，動態注入 LLM 總結與評核結果"""
     summary_idx = None
@@ -459,6 +619,49 @@ def fix_summary_slide(prs, eval_data):
         p.font.size = Pt(10)
         p.level = 0
 
+def generate_execution_summary(manifest, eval_data):
+    """
+    生成執行總結摘要，供 LLM 驗證或用戶查看。
+    
+    Args:
+        manifest: 執行回報清單
+        eval_data: 評核資料
+        
+    Returns:
+        tuple: (execution_summary, llm_verification_prompt)
+    """
+    added_count = len(manifest.get('added_slides', []))
+    dimensions = manifest.get('dimensions_improved', [])
+    suggestions_count = sum(
+        s.get('suggestions_count', 0) 
+        for s in manifest.get('added_slides', [])
+    )
+    
+    # 生成改動摘要
+    if added_count > 0:
+        summary_text = f"共添加 {added_count} 張投影片，注入 {suggestions_count} 條改善建議"
+    else:
+        summary_text = "已完成總結投影片與圖表說明的改善"
+    
+    execution_summary = {
+        "改動摘要": summary_text,
+        "主要改進": dimensions if dimensions else ["總結投影片佈局"],
+        "建議後續": "請審閱新增投影片的內容呈現方式，確認改善建議是否符合實際情況",
+        "改善前分數": eval_data.get('total_score', 0),
+        "改善前等級": eval_data.get('grade', 'N/A')
+    }
+    
+    # 生成 LLM 驗證提示詞
+    dim_list = "、".join(dimensions) if dimensions else "總結投影片"
+    llm_prompt = f"""請確認以下改善是否已正確應用：
+1. 是否已針對「{dim_list}」維度添加對應投影片？
+2. 改善建議是否與原始評核 JSON 中的 improvements 一致？
+3. 總結投影片是否已更新評核結果與改善方向？
+
+若有遺漏，請說明需要補充的項目。"""
+
+    return execution_summary, llm_prompt
+
 def improve_report(input_pptx, eval_json, output_pptx):
     """主改善函數，並產生執行回報清單 (Success Manifest)"""
     print("開始改善報告...")
@@ -471,7 +674,9 @@ def improve_report(input_pptx, eval_json, output_pptx):
         "output_file": output_pptx,
         "added_slides": [],
         "dimensions_improved": [],
-        "errors": []
+        "errors": [],
+        "execution_summary": None,  # 將在最後生成
+        "llm_verification_prompt": None  # 將在最後生成
     }
     
     # 自動檢測並轉換 .ppt
@@ -525,7 +730,7 @@ def improve_report(input_pptx, eval_json, output_pptx):
             manifest["dimensions_improved"].append("根因分析")
         
         # 3. 改善對策
-        if dimensions.get('改善對策', 100) < 85:
+        if dimensions.get('改善對策', 100) < 80:
             print("✓ 添加長期預防措施投影片 (動態內容)")
             add_prevention_measures_slide(prs, eval_data)
             xml_slides = prs.slides._sldIdLst
@@ -540,6 +745,54 @@ def improve_report(input_pptx, eval_json, output_pptx):
             })
             manifest["dimensions_improved"].append("改善對策")
         
+        # 4. 問題描述與定義 (新增)
+        if dimensions.get('問題描述與定義', 100) < 80:
+            print("✓ 添加問題描述投影片 (動態內容)")
+            add_phenomenon_description_slide(prs, eval_data)
+            xml_slides = prs.slides._sldIdLst
+            slides = list(xml_slides)
+            xml_slides.remove(slides[-1])
+            xml_slides.insert(3, slides[-1])  # 插入到基本資訊後面
+            
+            manifest["added_slides"].append({
+                "dimension": "問題描述與定義",
+                "index": 3,
+                "suggestions_count": len(suggestions.get('問題描述與定義', []))
+            })
+            manifest["dimensions_improved"].append("問題描述與定義")
+        
+        # 5. 分析方法與流程 (新增)
+        if dimensions.get('分析方法與流程', 100) < 80:
+            print("✓ 添加分析方法投影片 (動態內容)")
+            add_analysis_method_slide(prs, eval_data)
+            xml_slides = prs.slides._sldIdLst
+            slides = list(xml_slides)
+            xml_slides.remove(slides[-1])
+            xml_slides.insert(6, slides[-1])  # 插入到中間位置
+            
+            manifest["added_slides"].append({
+                "dimension": "分析方法與流程",
+                "index": 6,
+                "suggestions_count": len(suggestions.get('分析方法與流程', []))
+            })
+            manifest["dimensions_improved"].append("分析方法與流程")
+        
+        # 6. 數據與證據支持 (新增)
+        if dimensions.get('數據與證據支持', 100) < 80:
+            print("✓ 添加數據與證據支持投影片 (動態內容)")
+            add_verification_slide(prs, eval_data)
+            xml_slides = prs.slides._sldIdLst
+            slides = list(xml_slides)
+            xml_slides.remove(slides[-1])
+            xml_slides.insert(-3, slides[-1])  # 插入到結尾前
+            
+            manifest["added_slides"].append({
+                "dimension": "數據與證據支持",
+                "index": len(prs.slides) - 3,
+                "suggestions_count": len(suggestions.get('數據與證據支持', []))
+            })
+            manifest["dimensions_improved"].append("數據與證據支持")
+        
         # 4. 修正 Summary
         print("✓ 改善總結投影片 (動態內容)")
         fix_summary_slide(prs, eval_data)
@@ -549,6 +802,11 @@ def improve_report(input_pptx, eval_json, output_pptx):
         print("✓ 改善圖表說明")
         manifest["figure_captions_improved"] = True
         
+        # 6. 生成執行總結摘要 (Coding Agent Feature)
+        execution_summary, llm_prompt = generate_execution_summary(manifest, eval_data)
+        manifest["execution_summary"] = execution_summary
+        manifest["llm_verification_prompt"] = llm_prompt
+        
         # 保存 PPTX
         os.makedirs(os.path.dirname(output_pptx) or '.', exist_ok=True)
         prs.save(output_pptx)
@@ -557,10 +815,14 @@ def improve_report(input_pptx, eval_json, output_pptx):
         manifest_path = output_pptx + ".manifest.json"
         with open(manifest_path, 'w', encoding='utf-8') as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
-            
+        
+        # 輸出執行摘要到 stdout
         print(f"\n報告改善完成!")
         print(f"輸出檔案: {output_pptx}")
         print(f"回報清單: {manifest_path}")
+        print(f"\n=== 執行摘要 ===")
+        print(f"改動: {execution_summary['改動摘要']}")
+        print(f"改進維度: {', '.join(execution_summary['主要改進'])}")
         
         return True
         

@@ -77,13 +77,26 @@ async def upload_report(
     prompt: str = Form(None),
     api_key: str = Depends(get_api_key)
 ):
-    # 此處邏輯與 upload_direct 共享處理部分，稍後重構
+    """處理報告並回傳改善結果與執行摘要"""
     report_path, json_path, output_path, output_filename = await prepare_paths(report, evaluation_json)
     
-    success, message = await process_report_task(report_path, json_path, output_path, prompt)
+    success, message, manifest = await process_report_task(report_path, json_path, output_path, prompt)
     
     if success:
-        return {"status": "completed", "output_file": output_filename}
+        # 建構回應，包含 manifest 摘要 (向後相容)
+        response = {
+            "status": "completed",
+            "output_file": output_filename
+        }
+        # 如果有 manifest，加入執行摘要
+        if manifest:
+            response["manifest"] = {
+                "execution_summary": manifest.get("execution_summary"),
+                "added_slides": manifest.get("added_slides", []),
+                "dimensions_improved": manifest.get("dimensions_improved", []),
+                "llm_verification_prompt": manifest.get("llm_verification_prompt")
+            }
+        return response
     else:
         return handle_error(message)
 
@@ -94,12 +107,13 @@ async def upload_report_direct(
     prompt: str = Form(None),
     api_key: str = Depends(get_api_key)
 ):
+    """直接處理並回傳檔案 (不含 manifest 在回應中)"""
     logger.info(f"API Received: {report.filename}, starting processing...")
     report_path, json_path, output_path, output_filename = await prepare_paths(report, evaluation_json)
     
     start_time = time.time()
     
-    success, message = await process_report_task(report_path, json_path, output_path, prompt)
+    success, message, manifest = await process_report_task(report_path, json_path, output_path, prompt)
     
     elapsed = time.time() - start_time
     logger.info(f"Processing finished in {elapsed:.2f} seconds.")

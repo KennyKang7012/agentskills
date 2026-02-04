@@ -161,3 +161,46 @@ p.subtitle {
     border-color: var(--primary-color);
     background: rgba(255, 255, 255, 0.08);
 }
+
+/* 執行摘要卡片 (Coding Agent Feature) */
+.summary-card {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(99, 102, 241, 0.1));
+    border: 1px solid rgba(74, 222, 128, 0.3);
+    border-radius: 1rem;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.summary-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.summary-label {
+    color: var(--text-secondary);
+    min-width: 120px;
+    font-weight: 500;
+}
+
+.summary-value {
+    color: var(--text-primary);
+    flex: 1;
+}
+
+.summary-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.dimension-tag {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+}

@@ -1,7 +1,7 @@
 ---
 name: fa-report-improvement
 description: Improve semiconductor failure analysis (FA) reports based on professional 8D evaluation criteria. Supports both .ppt and .pptx formats with automatic conversion. Features dynamic content injection from LLM evaluations, multi-format JSON compatibility, and closed-loop execution manifests.
-version: 2.3.0
+version: 2.4.0
 entrypoint: scripts/improve_fa_report.py
 inputs:
   - id: report
@@ -28,6 +28,8 @@ inputs:
 Comprehensive improvement system for semiconductor FA reports with automatic .ppt to .pptx conversion support.
 
 **Key Features:**
+- ✅ **Six-Dimension Full Support (v2.4.0)**: All six evaluation dimensions now trigger corresponding improvement slides.
+- ✅ **Coding Agent Summary (v2.4.0)**: Execution summary with LLM verification prompt for closed-loop validation.
 - ✅ **Multi-Format JSON (v2.3.0)**: Supports both `dimensions` (flat) and `dimension_scores` (nested object) formats for maximum compatibility.
 - ✅ **Object Array Improvements (v2.3.0)**: Handles `improvements` as either string array or object array (`{priority, item, suggestion}`).
 - ✅ **Dynamic Injection (v2.2.0)**: Real-time extraction of improvement suggestions from evaluation JSON.
@@ -116,12 +118,15 @@ The script auto-detects and normalizes all formats.
 **No Prevention (Score < 85)**:
 - Add slide: process improvements, monitoring, training
 
-**Improvement Trigger Thresholds:**
+**Improvement Trigger Thresholds (v2.4.0 - Six Dimensions):**
 | Dimension | Threshold | Action |
 |-----------|-----------|--------|
 | 基本資訊完整性 | < 80 | Add dynamic basic info slide with suggestions |
+| 問題描述與定義 | < 80 | Add problem description framework slide |
+| 分析方法與流程 | < 80 | Add analysis method guidance slide |
+| 數據與證據支持 | < 80 | Add data evidence requirements slide |
 | 根因分析 | < 80 | Add dynamic statistical analysis from LLM |
-| 改善對策 | < 85 | Add dynamic prevention measures from LLM |
+| 改善對策 | < 80 | Add dynamic prevention measures from LLM |
 
 ### Step 4: Success Manifest Generation
 The script generates a `[output].manifest.json` recording exactly what was added. This enables **Closed-Loop Verification**:
@@ -129,6 +134,13 @@ The script generates a `[output].manifest.json` recording exactly what was added
 {
   "execution_status": "success",
   "added_slides": [{"dimension": "Root Cause", "suggestions_count": 3}],
+  "dimensions_improved": ["基本資訊完整性", "根因分析", "改善對策"],
+  "execution_summary": {
+    "改動摘要": "共添加 6 張投影片，注入 8 條改善建議",
+    "改善前分數": 68,
+    "改善前等級": "D"
+  },
+  "llm_verification_prompt": "請確認以下改善是否已正確應用...",
   "summary_applied": true
 }
 ```
@@ -255,6 +267,6 @@ For detailed information:
 - `references/ppt-conversion-guide.md` - Format conversion details
 
 ---
-**版本**: 2.2.0  
-**最後更新**: 2026-01-31
+**版本**: 2.4.0  
+**最後更新**: 2026-02-05
 
