@@ -60,8 +60,29 @@ def sanitize_json_content(content):
     
     return content
 
+def normalize_improvement_item(imp):
+    """
+    將改善項目正規化為字串格式。
+    支援兩種格式：
+    - 格式 A (字串): "[高] 基本資訊: 補填批號..."
+    - 格式 B (物件): {"priority": "高", "item": "基本資訊", "suggestion": "補填批號..."}
+    """
+    if isinstance(imp, str):
+        return imp
+    elif isinstance(imp, dict):
+        priority = imp.get("priority", "")
+        item = imp.get("item", "")
+        suggestion = imp.get("suggestion", "")
+        # 組合為標準字串格式: "[優先級] 項目: 建議內容"
+        if priority:
+            return f"[{priority}] {item}: {suggestion}"
+        else:
+            return f"{item}: {suggestion}"
+    else:
+        return str(imp)
+
 def extract_suggestions(eval_data):
-    """從評核資料中提取具體的改善建議文字"""
+    """從評核資料中提取具體的改善建議文字，支援多種 JSON 格式"""
     import re
     suggestions = {
         "基本資訊完整性": [],
@@ -73,26 +94,30 @@ def extract_suggestions(eval_data):
     # 1. 處理維度備註 (由 LLM 產生的特定細項)
     comments = eval_data.get("dimension_comments", {})
     for dim_name, comment in comments.items():
-        if dim_name in suggestions:
+        # 確保 comment 是字串
+        if isinstance(comment, str) and dim_name in suggestions:
             suggestions[dim_name].append(comment)
             
-    # 2. 處理改善清單集 (improvements)
+    # 2. 處理改善清單集 (improvements) - 支援字串陣列與物件陣列
     improvements = eval_data.get("improvements", [])
     for imp in improvements:
-        # 去除非必要的優先級標記 (如 [高] )
-        clean_imp = re.sub(r'^\[.*?\]\s*', '', imp)
+        # 先正規化為字串格式
+        imp_str = normalize_improvement_item(imp)
+        
+        # 去除優先級標記 (如 [高] )
+        clean_imp = re.sub(r'^\[.*?\]\s*', '', imp_str)
         
         # 映射改善項目到特定維度
-        if any(kw in clean_imp for kw in ["基本資訊", "連絡方式", "批號"]):
+        if any(kw in clean_imp for kw in ["基本資訊", "連絡方式", "批號", "客戶"]):
             msg = re.sub(r'^.*?[：:]\s*', '', clean_imp)
             suggestions["基本資訊完整性"].append(msg)
-        elif any(kw in clean_imp for kw in ["根因", "統計", "t 檢定", "分析"]):
+        elif any(kw in clean_imp for kw in ["根因", "統計", "t 檢定", "分析", "5-Why", "魚骨圖", "數據"]):
             msg = re.sub(r'^.*?[：:]\s*', '', clean_imp)
             suggestions["根因分析"].append(msg)
-        elif any(kw in clean_imp for kw in ["改善對策", "預防措施", "SOP", "監測"]):
+        elif any(kw in clean_imp for kw in ["改善對策", "預防措施", "SOP", "監測", "驗證", "對策"]):
             msg = re.sub(r'^.*?[：:]\s*', '', clean_imp)
             suggestions["改善對策"].append(msg)
-        elif any(kw in clean_imp for kw in ["圖表", "圖片", "解析度"]):
+        elif any(kw in clean_imp for kw in ["圖表", "圖片", "解析度", "波形"]):
             msg = re.sub(r'^.*?[：:]\s*', '', clean_imp)
             suggestions["圖表品質"].append(msg)
             
@@ -103,7 +128,7 @@ def extract_suggestions(eval_data):
     return suggestions
 
 def load_evaluation(eval_path):
-    """載入評核結果並提取動態建議"""
+    """載入評核結果並提取動態建議，支援多種 JSON 格式"""
     with open(eval_path, 'r', encoding='utf-8') as f:
         raw_content = f.read()
         
@@ -121,6 +146,31 @@ def load_evaluation(eval_path):
         eval_data = data[0]
     else:
         eval_data = data
+    
+    # === 正規化維度分數格式 ===
+    # 格式 A: "dimensions": {"基本資訊完整性": 78.0, ...}
+    # 格式 B: "dimension_scores": {"基本資訊完整性": {"score": 60, "weight": 15, "comment": "..."}}
+    
+    if 'dimensions' not in eval_data and 'dimension_scores' in eval_data:
+        # 格式 B -> 轉換為格式 A
+        dimension_scores = eval_data.get('dimension_scores', {})
+        normalized_dimensions = {}
+        extracted_comments = eval_data.get('dimension_comments', {})
+        
+        for dim_name, dim_data in dimension_scores.items():
+            if isinstance(dim_data, dict):
+                # 提取分數
+                normalized_dimensions[dim_name] = dim_data.get('score', 100)
+                # 提取備註到 dimension_comments
+                if 'comment' in dim_data and dim_name not in extracted_comments:
+                    extracted_comments[dim_name] = dim_data['comment']
+            else:
+                # 如果已經是數值格式
+                normalized_dimensions[dim_name] = dim_data
+        
+        eval_data['dimensions'] = normalized_dimensions
+        eval_data['dimension_comments'] = extracted_comments
+        print(f"[格式轉換] dimension_scores -> dimensions (共 {len(normalized_dimensions)} 個維度)")
         
     # 注入提取後的建議
     eval_data['extracted_suggestions'] = extract_suggestions(eval_data)

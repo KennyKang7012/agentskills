@@ -1,6 +1,8 @@
-- ✅ **動態建議注入 (v2.2.0)**: 根據 JSON 評核建議動態生成投影片內容，告別硬編碼範本
-- ✅ **執行回報清單 (v2.2.0)**: 自動產生 .manifest.json 供 LLM 進行封閉循環驗證 (Closed-Loop)
-- ✅ **佈局強健性 (v2.1.5)**: 增加標題與內容佔位符的安全獲取機制，自動補救非標準版面
+- ✅ **多格式 JSON 相容 (v2.3.0)**: 同時支援 `dimensions`（扁平）與 `dimension_scores`（巢狀物件）格式
+- ✅ **物件陣列 Improvements (v2.3.0)**: 支援 `improvements` 為字串陣列或物件陣列（含 priority/item/suggestion）
+- ✅ **動態建議注入 (v2.2.0)**: 根據 JSON 評核建議動態生成投影片內容
+- ✅ **執行回報清單 (v2.2.0)**: 自動產生 .manifest.json 供 LLM 封閉循環驗證
+- ✅ **佈局強健性 (v2.1.5)**: 自動補救非標準版面
 
 ## 🚀 快速安裝
 
@@ -224,9 +226,22 @@ pip install pywin32
 ```
 
 ### 必要欄位
-- `dimensions` - 6 維度評分字典
-- `file_name` - 原始檔案名稱
-- `employee_name` - 負責工程師
+- `dimensions` 或 `dimension_scores` - 6 維度評分 (至少需要其中之一)
+- `file_name` - 原始檔案名稱 (選填)
+- `employee_name` - 負責工程師 (選填)
+
+### 格式 3: 巢狀維度分數 (v2.3.0 新增)
+```json
+{
+  "dimension_scores": {
+    "基本資訊完整性": {"score": 60, "weight": 15, "comment": "..."}
+  },
+  "improvements": [
+    {"priority": "高", "item": "基本資訊", "suggestion": "補填批號..."}
+  ]
+}
+```
+腳本會自動偵測並轉換所有格式。
 
 ## 📐 改善觸發閾值
 
@@ -245,21 +260,17 @@ pip install pywin32
 
 ## 📝 版本
 
-- 版本: 2.2.0
-- 發布日期: 2026-01-31
+- 版本: 2.3.0
+- 發布日期: 2026-02-05
 - License: Apache 2.0
 
 ### 更新歷史
+- **v2.3.0** (2026-02-05): 多格式 JSON 相容性強化。
+    - 支援 `dimension_scores`（巢狀物件）自動轉換為 `dimensions`（扁平格式）。
+    - 支援 `improvements` 為物件陣列（含 priority/item/suggestion）。
+    - 從巢狀物件中自動提取 `comment` 至 `dimension_comments`。
 - **v2.2.0** (2026-01-31): 導入動態內容注入與 Success Manifest。
-    - 根據 JSON `improvements` 動態生成投影片文字。
-    - 增加 `_manifest.json` 輸出以利 LLM 封閉循環驗證。
 - **v2.1.5** (2026-01-29): 佈局容錯優化。
-- **v2.1.4** (2026-01-28): UX 強化（支援檔案拖放上傳 Drag and Drop）
-- **v2.1.3** (2026-01-28): 健壯性優化（JSON 自動容錯清洗、精確錯誤捕捉與前端預檢）
-- **v2.1.2** (2026-01-28): 最終穩定版（包含 UX 優化與同步處理邏輯）
-- **v2.1.1** (2026-01-28): 修正 Windows cp950 編碼問題 (UTF-8) 與路徑相容性
-- **v2.1.0** (2026-01-28): 新增雙 JSON 格式支援
-- **v2.0.0** (2026-01-02): 初始版本，支援 .ppt/.pptx 轉換
 
 ## 🎉 開始使用
 

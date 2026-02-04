@@ -1,7 +1,7 @@
 ---
 name: fa-report-improvement
-description: Improve semiconductor failure analysis (FA) reports based on professional 8D evaluation criteria. Supports both .ppt and .pptx formats with automatic conversion. Features dynamic content injection from LLM evaluations and closed-loop execution manifests.
-version: 2.2.0
+description: Improve semiconductor failure analysis (FA) reports based on professional 8D evaluation criteria. Supports both .ppt and .pptx formats with automatic conversion. Features dynamic content injection from LLM evaluations, multi-format JSON compatibility, and closed-loop execution manifests.
+version: 2.3.0
 entrypoint: scripts/improve_fa_report.py
 inputs:
   - id: report
@@ -28,9 +28,10 @@ inputs:
 Comprehensive improvement system for semiconductor FA reports with automatic .ppt to .pptx conversion support.
 
 **Key Features:**
-- ✅ **Dynamic Injection (v2.2.0)**: Real-time extraction of improvement suggestions from evaluation JSON, replacing hardcoded templates.
-- ✅ **Success Manifest (v2.2.0)**: Automated generation of `_manifest.json` recording all report modifications for LLM verification.
-- ✅ **JSON Resilience (v2.1.4)**: Advanced auto-sanitization of trailing dots/commas and Markdown code blocks.
+- ✅ **Multi-Format JSON (v2.3.0)**: Supports both `dimensions` (flat) and `dimension_scores` (nested object) formats for maximum compatibility.
+- ✅ **Object Array Improvements (v2.3.0)**: Handles `improvements` as either string array or object array (`{priority, item, suggestion}`).
+- ✅ **Dynamic Injection (v2.2.0)**: Real-time extraction of improvement suggestions from evaluation JSON.
+- ✅ **Success Manifest (v2.2.0)**: Automated generation of `_manifest.json` for LLM verification.
 
 ## Quick Start
 
@@ -90,6 +91,19 @@ The script built-in logic automatically sanitizes malformed JSON (e.g., trailing
 ```json
 {"total_score": 55.3, "dimensions": {...}}
 ```
+
+3. **Nested Dimension Scores** (v2.3.0 New):
+```json
+{
+  "dimension_scores": {
+    "基本資訊完整性": {"score": 60, "weight": 15, "comment": "..."}
+  },
+  "improvements": [
+    {"priority": "高", "item": "基本資訊", "suggestion": "補填批號..."}
+  ]
+}
+```
+The script auto-detects and normalizes all formats.
 
 ### Step 3: Apply Improvements
 
